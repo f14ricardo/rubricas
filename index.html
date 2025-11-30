@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sistema de Rúbricas - Projeto</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        @media (max-width: 480px) {
+            .form-container {
+                width: 90%;
+                padding: 15px;
+            }
+        }
+
+        td {
+            text-align: justify;
+        }
+
+        .subtotal-box {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 10px 15px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="#">Sistema de Rúbricas - Projeto</a>
+        </div>
+    </nav>
+
+    <div class="container mt-4 mb-5">
+        <h2 class="text-center">Ficha de Avaliação do Projeto</h2>
+        <p style="text-align: justify;">
+            Este sistema organiza as rúbricas de avaliação por área (Linguagens, Exatas e Robótica), permitindo que cada
+            professor avaliador registre suas notas de forma independente. A nota final do grupo é calculada a partir
+            dos três subtotais, conforme o modelo de ficha de avaliação do projeto.
+        </p>
+
+        <!-- Dados gerais do grupo -->
+        <div class="row g-3 mb-3">
+            <div class="col-md-4">
+                <label class="form-label">Grupo:</label>
+                <input type="text" id="grupo" class="form-control">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Data:</label>
+                <input type="date" id="data" class="form-control">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Área do Projeto (opcional):</label>
+                <input type="text" id="areaProjeto" class="form-control" placeholder="Linguagens | Exatas | Robótica">
+            </div>
+        </div>
+
+        <!-- Abas dos avaliadores -->
+        <ul class="nav nav-tabs" id="rubricaTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="linguagens-tab" data-bs-toggle="tab" data-bs-target="#linguagens"
+                    type="button" role="tab" aria-controls="linguagens" aria-selected="true">
+                    Avaliador de Linguagens
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="exatas-tab" data-bs-toggle="tab" data-bs-target="#exatas" type="button"
+                    role="tab" aria-controls="exatas" aria-selected="false">
+                    Avaliador de Exatas
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="robotica-tab" data-bs-toggle="tab" data-bs-target="#robotica" type="button"
+                    role="tab" aria-controls="robotica" aria-selected="false">
+                    Avaliador de Robótica
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content mt-3" id="rubricaTabsContent">
+
+            <!-- AVALIADOR DE LINGUAGENS -->
+            <div class="tab-pane fade show active" id="linguagens" role="tabpanel" aria-labelledby="linguagens-tab">
+                <div class="card">
+                    <div class="card-body">
+                        <h4>Avaliador de Linguagens</h4>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Professor Avaliador (Linguagens):</label>
+                                <input type="text" id="avaliadorLinguagens" class="form-control">
+                            </div>
+                        </div>
+
+                        <p><b>Legenda dos níveis:</b> Insuficiente (nível 1), Básico (nível 2), Adequado (nível 3), Elevado (nível 4).</p>
+
+                        <table class="table table-bordered table-striped mt-2">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th style="width: 20%;">Critério</th>
+                                    <th>Insuficiente (0-3)</th>
+                                    <th>Básico (4-5)</th>
+                                    <th>Adequado (6-8)</th>
+                                    <th>Elevado (9-10)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><b>Ortografia e Gramática</b></td>
+                                    <td>
+                                        <input type="radio" name="ling_ortografia" data-area="linguagens" value="1" onclick="calcularNotas()">
+                                        Muitos erros que comprometem a compreensão.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="ling_ortografia" data-area="linguagens" value="2" onclick="calcularNotas()">
+                                        Alguns erros, mas entendimento possível.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="ling_ortografia" data-area="linguagens" value="3" onclick="calcularNotas()">
+                                        Poucos erros, texto claro.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="ling_ortografia" data-area="linguagens" value="4" onclick="calcularNotas()">
+                                        Sem erros, linguagem impecável.
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><b>Design e Estética</b></td>
+                                    <td>
+                                        <input type="radio" name="ling_design" data-area="linguagens" value="1" onclick="calcularNotas()">
+                                        Slides desorganizados, poluição visual.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="ling_design" data-area="linguagens" value="2" onclick="calcularNotas()">
+                                        Organização mínima, pouco atrativo.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="ling_design" data-area="linguagens" value="3" onclick="calcularNotas()">
+                                        Boa organização, estética agradável.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="ling_design" data-area="linguagens" value="4" onclick="calcularNotas()">
+                                        Design profissional, harmonia visual.
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><b>Clareza e Dissertação</b></td>
+                                    <td>
+                                        <input type="radio" name="ling_clareza" data-area="linguagens" value="1" onclick="calcularNotas()">
+                                        Discurso confuso, sem lógica.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="ling_clareza" data-area="linguagens" value="2" onclick="calcularNotas()">
+                                        Explica parcialmente, falta conexão.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="ling_clareza" data-area="linguagens" value="3" onclick="calcularNotas()">
+                                        Explicação clara, lógica presente.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="ling_clareza" data-area="linguagens" value="4" onclick="calcularNotas()">
+                                        Discurso fluido, convincente e bem estruturado.
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><b>Oralidade e Postura</b></td>
+                                    <td>
+                                        <input type="radio" name="ling_oralidade" data-area="linguagens" value="1" onclick="calcularNotas()">
+                                        Voz baixa, postura inadequada.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="ling_oralidade" data-area="linguagens" value="2" onclick="calcularNotas()">
+                                        Postura razoável, pouca entonação.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="ling_oralidade" data-area="linguagens" value="3" onclick="calcularNotas()">
+                                        Boa postura, entonação adequada.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="ling_oralidade" data-area="linguagens" value="4" onclick="calcularNotas()">
+                                        Excelente postura, entonação segura e envolvente.
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><b>Coesão e Coerência</b></td>
+                                    <td>
+                                        <input type="radio" name="ling_coesao" data-area="linguagens" value="1" onclick="calcularNotas()">
+                                        Ideias desconexas.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="ling_coesao" data-area="linguagens" value="2" onclick="calcularNotas()">
+                                        Alguma conexão, mas falhas.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="ling_coesao" data-area="linguagens" value="3" onclick="calcularNotas()">
+                                        Ideias bem conectadas.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="ling_coesao" data-area="linguagens" value="4" onclick="calcularNotas()">
+                                        Discurso coeso e altamente persuasivo.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="subtotal-box">
+                            <b>Subtotal Linguagens:</b> <span id="subtotal_linguagens">0,0</span> / 50
+                        </div>
+
+                        <div class="mb-3 mt-3">
+                            <label class="form-label">Observações (Linguagens):</label>
+                            <textarea id="obs_linguagens" class="form-control" rows="3"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AVALIADOR DE EXATAS -->
+            <div class="tab-pane fade" id="exatas" role="tabpanel" aria-labelledby="exatas-tab">
+                <div class="card">
+                    <div class="card-body">
+                        <h4>Avaliador de Exatas</h4>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Professor Avaliador (Exatas):</label>
+                                <input type="text" id="avaliadorExatas" class="form-control">
+                            </div>
+                        </div>
+
+                        <p><b>Legenda dos níveis:</b> Insuficiente (nível 1), Básico (nível 2), Adequado (nível 3), Elevado (nível 4).</p>
+
+                        <table class="table table-bordered table-striped mt-2">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th style="width: 20%;">Critério</th>
+                                    <th>Insuficiente (0-3)</th>
+                                    <th>Básico (4-5)</th>
+                                    <th>Adequado (6-8)</th>
+                                    <th>Elevado (9-10)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><b>Plano de Vendas</b></td>
+                                    <td>
+                                        <input type="radio" name="exa_plano" data-area="exatas" value="1" onclick="calcularNotas()">
+                                        Sem estratégia clara.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="exa_plano" data-area="exatas" value="2" onclick="calcularNotas()">
+                                        Estratégia simples, pouco detalhada.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="exa_plano" data-area="exatas" value="3" onclick="calcularNotas()">
+                                        Estratégia coerente e viável.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="exa_plano" data-area="exatas" value="4" onclick="calcularNotas()">
+                                        Estratégia completa e bem fundamentada.
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><b>Orçamento e Custos</b></td>
+                                    <td>
+                                        <input type="radio" name="exa_orcamento" data-area="exatas" value="1" onclick="calcularNotas()">
+                                        Valores incoerentes ou ausentes.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="exa_orcamento" data-area="exatas" value="2" onclick="calcularNotas()">
+                                        Valores aproximados, pouca precisão.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="exa_orcamento" data-area="exatas" value="3" onclick="calcularNotas()">
+                                        Valores corretos e bem calculados.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="exa_orcamento" data-area="exatas" value="4" onclick="calcularNotas()">
+                                        Orçamento detalhado e realista.
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><b>Pesquisa Técnica</b></td>
+                                    <td>
+                                        <input type="radio" name="exa_pesquisa" data-area="exatas" value="1" onclick="calcularNotas()">
+                                        Sem fontes ou medidas erradas.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="exa_pesquisa" data-area="exatas" value="2" onclick="calcularNotas()">
+                                        Poucas fontes, medidas básicas.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="exa_pesquisa" data-area="exatas" value="3" onclick="calcularNotas()">
+                                        Fontes confiáveis, medidas corretas.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="exa_pesquisa" data-area="exatas" value="4" onclick="calcularNotas()">
+                                        Pesquisa aprofundada e assertiva.
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><b>Gráficos e Tabelas</b></td>
+                                    <td>
+                                        <input type="radio" name="exa_graficos" data-area="exatas" value="1" onclick="calcularNotas()">
+                                        Ausentes ou ilegíveis.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="exa_graficos" data-area="exatas" value="2" onclick="calcularNotas()">
+                                        Presentes, mas pouco claros.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="exa_graficos" data-area="exatas" value="3" onclick="calcularNotas()">
+                                        Bem apresentados e compreensíveis.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="exa_graficos" data-area="exatas" value="4" onclick="calcularNotas()">
+                                        Excelentes, claros e visualmente atrativos.
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><b>Viabilidade Econômica</b></td>
+                                    <td>
+                                        <input type="radio" name="exa_viabilidade" data-area="exatas" value="1" onclick="calcularNotas()">
+                                        Irreal ou inviável.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="exa_viabilidade" data-area="exatas" value="2" onclick="calcularNotas()">
+                                        Parcialmente viável.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="exa_viabilidade" data-area="exatas" value="3" onclick="calcularNotas()">
+                                        Viável com ajustes mínimos.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="exa_viabilidade" data-area="exatas" value="4" onclick="calcularNotas()">
+                                        Altamente viável e sustentável.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="subtotal-box">
+                            <b>Subtotal Exatas:</b> <span id="subtotal_exatas">0,0</span> / 50
+                        </div>
+
+                        <div class="mb-3 mt-3">
+                            <label class="form-label">Observações (Exatas):</label>
+                            <textarea id="obs_exatas" class="form-control" rows="3"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AVALIADOR DE ROBÓTICA -->
+            <div class="tab-pane fade" id="robotica" role="tabpanel" aria-labelledby="robotica-tab">
+                <div class="card">
+                    <div class="card-body">
+                        <h4>Avaliador de Robótica</h4>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Professor Avaliador (Robótica):</label>
+                                <input type="text" id="avaliadorRobotica" class="form-control">
+                            </div>
+                        </div>
+
+                        <p><b>Legenda dos níveis:</b> Insuficiente (nível 1), Básico (nível 2), Adequado (nível 3), Elevado (nível 4).</p>
+
+                        <table class="table table-bordered table-striped mt-2">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th style="width: 20%;">Critério</th>
+                                    <th>Insuficiente (0-3)</th>
+                                    <th>Básico (4-5)</th>
+                                    <th>Adequado (6-8)</th>
+                                    <th>Elevado (9-10)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><b>Funcionalidade do Protótipo</b></td>
+                                    <td>
+                                        <input type="radio" name="rob_funcionalidade" data-area="robotica" value="1" onclick="calcularNotas()">
+                                        Não funciona.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="rob_funcionalidade" data-area="robotica" value="2" onclick="calcularNotas()">
+                                        Funciona parcialmente.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="rob_funcionalidade" data-area="robotica" value="3" onclick="calcularNotas()">
+                                        Funciona conforme planejado.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="rob_funcionalidade" data-area="robotica" value="4" onclick="calcularNotas()">
+                                        Funciona perfeitamente e com estabilidade.
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><b>Integração de Sistemas</b></td>
+                                    <td>
+                                        <input type="radio" name="rob_integracao" data-area="robotica" value="1" onclick="calcularNotas()">
+                                        Sem integração.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="rob_integracao" data-area="robotica" value="2" onclick="calcularNotas()">
+                                        Integração mínima.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="rob_integracao" data-area="robotica" value="3" onclick="calcularNotas()">
+                                        Integração funcional.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="rob_integracao" data-area="robotica" value="4" onclick="calcularNotas()">
+                                        Integração completa e eficiente.
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><b>Qualidade da Programação</b></td>
+                                    <td>
+                                        <input type="radio" name="rob_programacao" data-area="robotica" value="1" onclick="calcularNotas()">
+                                        Código desorganizado, sem documentação.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="rob_programacao" data-area="robotica" value="2" onclick="calcularNotas()">
+                                        Código funcional, pouca organização.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="rob_programacao" data-area="robotica" value="3" onclick="calcularNotas()">
+                                        Código organizado e documentado.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="rob_programacao" data-area="robotica" value="4" onclick="calcularNotas()">
+                                        Código otimizado, bem comentado e modular.
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><b>Complexidade Técnica</b></td>
+                                    <td>
+                                        <input type="radio" name="rob_complexidade" data-area="robotica" value="1" onclick="calcularNotas()">
+                                        Uso muito simples, sem desafio.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="rob_complexidade" data-area="robotica" value="2" onclick="calcularNotas()">
+                                        Alguma complexidade, mas limitada.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="rob_complexidade" data-area="robotica" value="3" onclick="calcularNotas()">
+                                        Boa complexidade e lógica aplicada.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="rob_complexidade" data-area="robotica" value="4" onclick="calcularNotas()">
+                                        Alta complexidade, soluções criativas.
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><b>Aderência ao Planejamento</b></td>
+                                    <td>
+                                        <input type="radio" name="rob_planejamento" data-area="robotica" value="1" onclick="calcularNotas()">
+                                        Não segue o plano.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="rob_planejamento" data-area="robotica" value="2" onclick="calcularNotas()">
+                                        Segue parcialmente.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="rob_planejamento" data-area="robotica" value="3" onclick="calcularNotas()">
+                                        Segue quase totalmente.
+                                    </td>
+                                    <td>
+                                        <input type="radio" name="rob_planejamento" data-area="robotica" value="4" onclick="calcularNotas()">
+                                        Cumpre integralmente e supera expectativas.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="subtotal-box">
+                            <b>Subtotal Robótica:</b> <span id="subtotal_robotica">0,0</span> / 50
+                        </div>
+
+                        <div class="mb-3 mt-3">
+                            <label class="form-label">Observações (Robótica):</label>
+                            <textarea id="obs_robotica" class="form-control" rows="3"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RESUMO GERAL -->
+        <hr class="mt-4">
+        <h4 class="text-center mb-3">Resumo da Avaliação do Grupo</h4>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-4">
+                <div class="subtotal-box h-100">
+                    <b>Linguagens:</b> <span id="resumo_linguagens">0,0</span> / 50
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="subtotal-box h-100">
+                    <b>Exatas:</b> <span id="resumo_exatas">0,0</span> / 50
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="subtotal-box h-100">
+                    <b>Robótica:</b> <span id="resumo_robotica">0,0</span> / 50
+                </div>
+            </div>
+        </div>
+
+        <h4 class="text-center">
+            Nota Final do Grupo:
+            <span id="notaFinal">0,0</span> %
+        </h4>
+        <p class="text-center">
+            Fórmula: (Linguagens + Exatas + Robótica) / 150 × 100
+        </p>
+
+        <div class="text-center mt-3">
+            <button class="btn btn-primary" onclick="salvarPDF()">Salvar em PDF</button>
+        </div>
+    </div>
+
+    <script>
+        function calcularNotas() {
+            const areas = ["linguagens", "exatas", "robotica"];
+            let somaGeral = 0;
+
+            areas.forEach(area => {
+                let subtotalNivel = 0;
+                const radiosArea = document.querySelectorAll(`input[type="radio"][data-area="${area}"]:checked`);
+
+                radiosArea.forEach(radio => {
+                    subtotalNivel += parseInt(radio.value);
+                });
+
+                // Cada área tem 5 critérios, nível máximo 4 => máximo 20 "pontos de nível"
+                // Converter para escala de 0 a 50
+                let notaArea = (subtotalNivel / 20) * 50;
+                if (isNaN(notaArea)) {
+                    notaArea = 0;
+                }
+
+                const idSubtotal = `subtotal_${area}`;
+                const idResumo = `resumo_${area}`;
+
+                const spanSubtotal = document.getElementById(idSubtotal);
+                const spanResumo = document.getElementById(idResumo);
+
+                if (spanSubtotal) spanSubtotal.innerText = notaArea.toFixed(1).replace('.', ',');
+                if (spanResumo) spanResumo.innerText = notaArea.toFixed(1).replace('.', ',');
+
+                somaGeral += notaArea;
+            });
+
+            const notaFinal = (somaGeral / 150) * 100;
+            document.getElementById('notaFinal').innerText = notaFinal.toFixed(1).replace('.', ',');
+        }
+
+        function salvarPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            doc.setFontSize(11);
+
+            const grupo = document.getElementById('grupo').value || "";
+            const data = document.getElementById('data').value || "";
+            const areaProjeto = document.getElementById('areaProjeto').value || "";
+
+            const avalLinguagens = document.getElementById('avaliadorLinguagens').value || "";
+            const avalExatas = document.getElementById('avaliadorExatas').value || "";
+            const avalRobotica = document.getElementById('avaliadorRobotica').value || "";
+
+            const subLing = document.getElementById('resumo_linguagens').innerText || "0,0";
+            const subExa = document.getElementById('resumo_exatas').innerText || "0,0";
+            const subRob = document.getElementById('resumo_robotica').innerText || "0,0";
+            const notaFinal = document.getElementById('notaFinal').innerText || "0,0";
+
+            const obsLinguagens = document.getElementById('obs_linguagens').value || "";
+            const obsExatas = document.getElementById('obs_exatas').value || "";
+            const obsRobotica = document.getElementById('obs_robotica').value || "";
+
+            let y = 10;
+            doc.text("FICHA DE AVALIAÇÃO DO PROJETO", 10, y);
+            y += 10;
+            doc.text("Grupo: " + grupo, 10, y);
+            y += 7;
+            doc.text("Data: " + data, 10, y);
+            y += 7;
+            doc.text("Área do Projeto: " + areaProjeto, 10, y);
+            y += 10;
+
+            // Resumo por avaliador
+            doc.text("1. Avaliador de Linguagens", 10, y);
+            y += 7;
+            doc.text("Professor Avaliador: " + avalLinguagens, 10, y);
+            y += 7;
+            doc.text("Subtotal Linguagens: " + subLing + " / 50", 10, y);
+            y += 7;
+
+            if (obsLinguagens.trim() !== "") {
+                doc.text("Observações:", 10, y);
+                y += 5;
+                doc.text(obsLinguagens, 10, y, { maxWidth: 180 });
+                y += 15;
+            } else {
+                y += 5;
+            }
+
+            doc.text("2. Avaliador de Exatas", 10, y);
+            y += 7;
+            doc.text("Professor Avaliador: " + avalExatas, 10, y);
+            y += 7;
+            doc.text("Subtotal Exatas: " + subExa + " / 50", 10, y);
+            y += 7;
+
+            if (obsExatas.trim() !== "") {
+                doc.text("Observações:", 10, y);
+                y += 5;
+                doc.text(obsExatas, 10, y, { maxWidth: 180 });
+                y += 15;
+            } else {
+                y += 5;
+            }
+
+            doc.text("3. Avaliador de Robótica", 10, y);
+            y += 7;
+            doc.text("Professor Avaliador: " + avalRobotica, 10, y);
+            y += 7;
+            doc.text("Subtotal Robótica: " + subRob + " / 50", 10, y);
+            y += 7;
+
+            if (obsRobotica.trim() !== "") {
+                doc.text("Observações:", 10, y);
+                y += 5;
+                doc.text(obsRobotica, 10, y, { maxWidth: 180 });
+                y += 15;
+            } else {
+                y += 5;
+            }
+
+            // Nota final
+            if (y > 260) {
+                doc.addPage();
+                y = 20;
+            }
+
+            doc.text("Nota Final do Grupo:", 10, y);
+            y += 7;
+            doc.text("(Linguagens + Exatas + Robótica) / 150 x 100", 10, y);
+            y += 7;
+            doc.text("Resultado: " + notaFinal + " %", 10, y);
+
+            const nomeArquivo = "avaliacao_grupo_" + (grupo || "projeto") + ".pdf";
+            doc.save(nomeArquivo);
+        }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
